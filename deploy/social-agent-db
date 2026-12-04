@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Run from the application Compose project. Database authentication stays in the container.
+set -euo pipefail
+umask 077
+backup_dir=${SOCIAL_BACKUP_DIR:-/var/backups/social-agent-os}
+db=(docker compose exec -T db)
+fail() { echo "$*" >&2; exit 1; }
+[[ $EUID == 0 ]] || fail "Run as root."
+case "${1:-}" in
+  backup)
+    [[ $# == 1 ]] || fail "Usage: social-agent-db backup"
+    install -d -m 0700 -o root -g root -- "$backup_dir"
+    exec 9>"$backup_dir/.backup.lock"
+    flock -n 9 || fail "Another backup is active."
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    dest="$backup_dir/socialos-$stamp.dump"
+    [[ ! -e "$dest" ]] || fail "A dump already exists for this timestamp."
+    partial=$(mktemp -- "$backup_dir/.partial-XXXXXXXX")
+    trap 'rm -f -- "$partial"' EXIT
+    "${db[@]}" pg_dump -U postgres -d socialos --format=custom --compress=3 --no-owner --no-acl > "$partial"
+    "${db[@]}" pg_restore --list < "$partial" >/dev/null
+    sync -f "$partial"
+    mv -T -- "$partial" "$dest"
+    sync -f "$backup_dir"
+    find "$backup_dir" -maxdepth 1 -type f -name 'socialos-????????T??????Z.dump' -mmin +10080 -delete
+    echo "$dest"
+    ;;
+  restore)
+    [[ $# == 3 && -f $2 ]] || fail "Usage: social-agent-db restore DUMP socialos_restore_NAME"
+    target=$3
+    [[ $target =~ ^socialos_restore_[a-z0-9_]{1,40}$ ]] || fail "Choose a new staging database named socialos_restore_NAME."
+    # createdb fails if the name exists. Never connect to a preexisting restore target.
+    "${db[@]}" createdb -U postgres --owner=socialos --template=template0 "$target"
+    "${db[@]}" pg_restore -U postgres --role=socialos --dbname="$target" \
+        --single-transaction --exit-on-error --no-owner --no-acl < "$2"
+    "${db[@]}" psql -X -v ON_ERROR_STOP=1 -U postgres -d "$target" -c \
+        'SELECT (SELECT count(*) FROM personas) AS personas, (SELECT count(*) FROM drafts) AS drafts,
+                (SELECT count(*) FROM wiki_revisions) AS wiki_revisions,
+                (SELECT count(*) FROM connections) AS provider_connections;'
+    echo "Restored into $target. The running application still uses its configured database."
+    ;;
+  *)
+    fail "Usage: social-agent-db backup | restore DUMP socialos_restore_NAME"
+    ;;
+esac

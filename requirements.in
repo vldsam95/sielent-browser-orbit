@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+psycopg[binary,pool]
+cryptography
+argon2-cffi
+mcp==1.30.0
+httpx>=0.27,<0.29
+pillow
+jsonschema

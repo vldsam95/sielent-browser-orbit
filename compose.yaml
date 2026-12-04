@@ -1,0 +1,57 @@
+name: social-agent-os
+x-service: &app
+  image: social-agent-os:local
+  environment:
+    ORBIT_HQ_MODE: "1"
+  env_file: /etc/social-agent-os/app.env
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:size=12m,noexec,nosuid"]
+  pids_limit: 80
+  logging: &logs
+    driver: json-file
+    options: {max-size: 8m, max-file: "3"}
+services:
+  db:
+    image: postgres:17-alpine
+    env_file: /etc/social-agent-os/db.env
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: 0.8
+    pids_limit: 100
+    command: [postgres, -c, max_connections=40, -c, shared_buffers=64MB, -c, log_min_error_statement=panic, -c, log_parameter_max_length_on_error=0]
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d socialos]
+      interval: 10s
+      timeout: 3s
+      retries: 8
+    logging: *logs
+  web:
+    <<: *app
+    build: .
+    cpus: 1.0
+    mem_limit: 512m
+    volumes:
+      - /var/lib/socialos/socket:/run/socialos
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import httpx; assert httpx.Client(transport=httpx.HTTPTransport(uds='/run/socialos/http.sock')).get('http://local/healthz').status_code==200"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+  worker:
+    <<: *app
+    env_file: /etc/social-agent-os/worker.env
+    cpus: 0.35
+    mem_limit: 180m
+    command: [python, -m, social.worker]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  data:

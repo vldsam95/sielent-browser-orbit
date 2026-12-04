@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>מרכז השליטה · ORBIT</title>
+    <link rel="stylesheet" href="/static/hub.css" />
+    <script defer src="/static/hub.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">דילוג לתוכן</a>
+    <header>
+      <div class="brand">
+        <span class="orbit" aria-hidden="true"></span
+        ><b dir="ltr">ORBIT <small>HQ</small></b>
+      </div>
+      <span id="location">מרכז שליטה</span
+      ><button id="language" type="button" aria-label="עברית / English">
+        English
+      </button>
+      <button id="refresh">רענון</button>
+    </header>
+    <div class="layout">
+      <aside>
+        <nav aria-label="ניווט" id="nav"></nav>
+        <div id="tools"></div>
+      </aside>
+      <main id="main" tabindex="-1">
+        <div id="notice" role="status" aria-live="polite"></div>
+        <div id="view">טוען נתונים…</div>
+      </main>
+    </div>
+    <dialog id="dialog">
+      <form id="form">
+        <h2 id="formTitle"></h2>
+        <div id="fields"></div>
+        <p id="error" role="alert"></p>
+        <div class="actions">
+          <button type="submit" class="primary" id="save">שמירה</button
+          ><button type="button" id="cancel">סגירה</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

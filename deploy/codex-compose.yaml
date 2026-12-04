@@ -1,0 +1,31 @@
+services:
+  web:
+    environment:
+      SOCIAL_CODEX_OWNER: "1"
+      SOCIAL_CODEX_WORKSPACE: "1"
+    volumes:
+      - /var/lib/socialos/codex-ipc:/run/codex-bridge:ro
+  codex-drafter:
+    build: ./deploy/codex
+    profiles: [legacy-drafting]
+    image: social-agent-codex:0.172.0
+    restart: unless-stopped
+    cpus: 0.75
+    mem_limit: 350m
+    pids_limit: 96
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=32m,nosuid,nodev"]
+    volumes:
+      - codex-auth:/home/drafter/.codex
+      - /var/lib/socialos/codex-ipc:/run/bridge
+    networks: [codex-egress]
+    ports: ["127.0.0.1:31455:31455"]
+    logging:
+      driver: json-file
+      options: {max-size: 2m, max-file: "2"}
+volumes:
+  codex-auth:
+networks:
+  codex-egress:

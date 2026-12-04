@@ -1,0 +1,12 @@
+# Optional. First create the host directory with owner 10001:33 and mode 0700.
+services:
+  web:
+    environment:
+      ORBIT_EVIDENCE_DIR: /var/lib/orbit-evidence
+    volumes:
+      - /var/lib/socialos/action-evidence:/var/lib/orbit-evidence
+  worker:
+    environment:
+      ORBIT_EVIDENCE_DIR: /var/lib/orbit-evidence
+    volumes:
+      - /var/lib/socialos/action-evidence:/var/lib/orbit-evidence

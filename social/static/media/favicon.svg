@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="glass" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#dcfff3"/><stop offset=".42" stop-color="#76ddca"/><stop offset="1" stop-color="#7e91e2"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#glass)" stroke="#e5fcf7" stroke-width="2"/>
+  <ellipse cx="32" cy="32" rx="17" ry="11" fill="none" stroke="#173c46" stroke-width="3.6" transform="rotate(-35 32 32)"/>
+  <circle cx="32" cy="32" r="4.6" fill="#173c46"/>
+</svg>

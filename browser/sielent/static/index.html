@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" dir="ltr" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="google" content="notranslate">
+  <title>SIELENT BROWSER</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="icons.css">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">דילוג לתוכן / Skip to content</a>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand" dir="ltr"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>SIELENT<small>BROWSER</small></span></div>
+      <button class="mobile-close icon" type="button" data-act="menu" aria-label="Close menu"><i class="glyph i-x"></i></button>
+      <nav id="navigation"></nav>
+      <section class="rail-library">
+        <div class="rail-label"><span id="rail-title"></span><button class="icon" type="button" id="rail-add" data-act="new-persona"><i class="glyph i-plus"></i></button></div>
+        <label class="search"><i class="glyph i-search"></i><input id="query" type="search" autocomplete="off"><kbd>/</kbd></label>
+        <div id="personas"></div>
+      </section>
+      <div class="rail-foot"><span class="engine-icon"><i class="glyph i-monitor"></i></span><div id="engine"></div><button class="icon" id="language" data-act="language" type="button"><i class="glyph i-languages"></i></button></div>
+    </aside>
+    <button class="scrim" type="button" aria-label="Close menu" data-act="menu"></button>
+    <main>
+      <header class="topbar"><div class="crumb"><button type="button" class="mobile-menu icon" data-act="menu" aria-label="Menu"><i class="glyph i-menu"></i></button><i class="glyph i-panels-top-left crumb-icon"></i><span id="crumb-root"></span><span class="crumb-slash">/</span><b id="crumb-current"></b></div><div class="top-end"><span class="local" id="connection" role="status"></span><button type="button" class="icon" id="refresh" data-act="refresh"><i class="glyph i-refresh-cw"></i></button></div></header>
+      <div id="load-error" class="error-band" role="alert" hidden></div>
+      <div id="content" tabindex="-1"></div>
+    </main>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><form id="editor"><div class="modal-head"><h2 id="modal-title"></h2><button type="button" class="icon" data-act="dismiss"><i class="glyph i-x"></i></button></div><div id="fields"></div><p id="form-error" class="form-error" role="alert" hidden></p><div class="modal-foot"><button type="button" id="cancel" class="btn" data-act="dismiss"></button><button type="submit" id="save" class="btn primary"></button></div></form></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

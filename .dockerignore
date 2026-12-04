@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!social
+!social/**
+social/**/__pycache__
+social/**/*.pyc

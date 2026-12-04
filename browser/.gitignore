@@ -1,0 +1,9 @@
+__pycache__/
+sielent/native/SielentTabs.exe
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+data/
+.pytest_cache/
